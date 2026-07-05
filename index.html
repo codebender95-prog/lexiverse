@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lexiverse — The 3D Language Learning Universe</title>
+<meta name="description" content="An immersive 3D world where vocabulary comes alive. Explore, click, and learn languages naturally." />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css" />
+
+<!-- GSAP -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+<!-- Three.js import map (no bundler required) -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+  <!-- ============ LOADER ============ -->
+  <div id="loader">
+    <div class="loader-orb">
+      <div class="loader-ring r1"></div>
+      <div class="loader-ring r2"></div>
+      <div class="loader-ring r3"></div>
+    </div>
+    <div class="loader-text">LEXIVERSE</div>
+    <div class="loader-sub" id="loaderSub">Building your universe…</div>
+    <div class="loader-bar"><div class="loader-bar-fill" id="loaderFill"></div></div>
+  </div>
+
+  <!-- ============ HUD (top bar, always visible once loaded) ============ -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <div class="brand">
+        <span class="brand-dot"></span> Lexiverse
+      </div>
+    </div>
+
+    <div class="hud-center" id="worldTitleBar">
+      <span id="currentWorldEmoji">🌍</span>
+      <span id="currentWorldName">Choose a World</span>
+    </div>
+
+    <div class="hud-right">
+      <div class="stat stat-streak" title="Daily streak">
+        🔥 <span id="statStreak">0</span>
+      </div>
+      <div class="stat stat-coins" title="Coins">
+        🪙 <span id="statCoins">0</span>
+      </div>
+      <div class="stat stat-xp" title="Level progress">
+        <div class="xp-ring">
+          <span id="statLevel">1</span>
+        </div>
+        <div class="xp-bar-track"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+      </div>
+      <select id="langSelect" class="lang-select" title="Learning language">
+        <option value="es">🇪🇸 Spanish</option>
+        <option value="fr">🇫🇷 French</option>
+        <option value="de">🇩🇪 German</option>
+        <option value="ja">🇯🇵 Japanese</option>
+        <option value="ur">🇵🇰 Urdu</option>
+      </select>
+      <button id="dashboardBtn" class="icon-btn" title="Dashboard">📊</button>
+      <button id="homeBtn" class="icon-btn" title="World Hub">🌐</button>
+    </div>
+  </header>
+
+  <!-- ============ 3D CANVAS ============ -->
+  <canvas id="scene"></canvas>
+
+  <!-- ============ WORLD HUB OVERLAY (orbiting ring menu) ============ -->
+  <div id="hubOverlay" class="hub-overlay">
+    <div class="hub-copy">
+      <div class="eyebrow">14 worlds · endless vocabulary</div>
+      <h1>Step inside the words.</h1>
+      <p>Every world is a place. Every object is a word waiting to be discovered. Click a world to fly in.</p>
+    </div>
+    <div class="hub-hint">Drag to rotate the ring · Click a world to enter · Scroll to zoom</div>
+  </div>
+
+  <!-- ============ WORLD HOVER TOOLTIP ============ -->
+  <div id="worldTooltip" class="world-tooltip hidden">
+    <div class="wt-emoji" id="wtEmoji"></div>
+    <div class="wt-name" id="wtName"></div>
+    <div class="wt-meta" id="wtMeta"></div>
+  </div>
+
+  <!-- ============ VOCAB CARD ============ -->
+  <div id="vocabCard" class="vocab-card hidden">
+    <button class="vc-close" id="vcClose">✕</button>
+    <div class="vc-top">
+      <div class="vc-image" id="vcImage"></div>
+      <div class="vc-headline">
+        <div class="vc-word" id="vcWord">Word</div>
+        <div class="vc-translation" id="vcTranslation">translation</div>
+        <div class="vc-ipa" id="vcIpa">/ipa/</div>
+        <div class="vc-tags">
+          <span class="tag" id="vcPos">noun</span>
+          <span class="tag tag-diff" id="vcDifficulty">easy</span>
+          <span class="tag tag-cat" id="vcCategory">category</span>
+        </div>
+      </div>
+      <div class="vc-audio-controls">
+        <button class="audio-btn" id="vcPlayNormal" title="Play pronunciation">🔊</button>
+        <button class="audio-btn" id="vcPlaySlow" title="Slow pronunciation">🐢</button>
+        <button class="fav-btn" id="vcFav" title="Add to favorites">🤍</button>
+      </div>
+    </div>
+
+    <div class="vc-section">
+      <div class="vc-label">Definition</div>
+      <div class="vc-body" id="vcDefinition">—</div>
+    </div>
+    <div class="vc-section">
+      <div class="vc-label">Example</div>
+      <div class="vc-body vc-example" id="vcExample">—</div>
+    </div>
+    <div class="vc-grid">
+      <div class="vc-section">
+        <div class="vc-label">Synonyms</div>
+        <div class="vc-chips" id="vcSynonyms"></div>
+      </div>
+      <div class="vc-section">
+        <div class="vc-label">Antonyms</div>
+        <div class="vc-chips" id="vcAntonyms"></div>
+      </div>
+    </div>
+    <div class="vc-section vc-fact">
+      <div class="vc-label">💡 Did you know?</div>
+      <div class="vc-body" id="vcFact">—</div>
+    </div>
+
+    <div class="vc-actions">
+      <button class="btn btn-ghost" id="vcNotes">📝 Add Note</button>
+      <button class="btn btn-primary" id="vcLearned">✓ Mark as Learned (+10 XP)</button>
+    </div>
+  </div>
+
+  <!-- ============ NOTES MODAL ============ -->
+  <div id="notesModal" class="modal hidden">
+    <div class="modal-panel">
+      <div class="modal-title">Your note</div>
+      <textarea id="notesText" placeholder="Write something to help you remember this word…"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="notesCancel">Cancel</button>
+        <button class="btn btn-primary" id="notesSave">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ WORLD OBJECT LIST (in-world sidebar) ============ -->
+  <aside id="objectList" class="object-list hidden">
+    <div class="ol-title">Objects in this world</div>
+    <div class="ol-progress">
+      <div class="ol-progress-track"><div class="ol-progress-fill" id="olProgressFill"></div></div>
+      <span id="olProgressLabel">0 / 0 learned</span>
+    </div>
+    <div class="ol-items" id="olItems"></div>
+  </aside>
+
+  <!-- ============ DASHBOARD ============ -->
+  <div id="dashboard" class="dashboard hidden">
+    <div class="dash-panel">
+      <button class="vc-close" id="dashClose">✕</button>
+      <h2>Your Progress</h2>
+      <div class="dash-stats">
+        <div class="dash-stat"><div class="ds-value" id="dashLevel">1</div><div class="ds-label">Level</div></div>
+        <div class="dash-stat"><div class="ds-value" id="dashXp">0</div><div class="ds-label">Total XP</div></div>
+        <div class="dash-stat"><div class="ds-value" id="dashCoins">0</div><div class="ds-label">Coins</div></div>
+        <div class="dash-stat"><div class="ds-value" id="dashWords">0</div><div class="ds-label">Words Learned</div></div>
+        <div class="dash-stat"><div class="ds-value" id="dashStreak">0</div><div class="ds-label">Day Streak</div></div>
+      </div>
+      <div class="dash-row">
+        <div class="dash-col">
+          <h3>Achievements</h3>
+          <div id="dashAchievements" class="achievements-grid"></div>
+        </div>
+        <div class="dash-col">
+          <h3>Worlds Unlocked</h3>
+          <div id="dashWorlds" class="worlds-progress-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TOASTS ============ -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
