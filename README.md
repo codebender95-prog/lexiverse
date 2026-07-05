@@ -137,6 +137,21 @@ Typography: **Fredoka** (display) + **Inter** (body/UI).
 5. Admin panel for teachers to author new worlds/vocabulary without touching code.
 6. Automated testing: Jest for backend routes, Playwright for frontend interaction flows.
 
-## 9. AI usage disclosure
+## 9. AI Usage Disclosure
 
-This project's initial scaffold (architecture, data schema, procedural shape library, and starter content for 5 of 14 worlds) was generated with AI assistance (Claude) as a foundation, then is intended to be extended, tested, and iterated on by the author for the internship submission. Being transparent about this is part of demonstrating professional engineering judgment.
+Artificial Intelligence (AI) was used as a development assistant throughout this project, but the overall concept, planning, feature selection, system architecture, user experience, workflow, and project vision were designed and directed by the author.
+
+The development process began with defining the project's objectives, functionality, page structure, user flow, database requirements, animations, and learning experience. Based on these planned requirements, AI was used to generate individual code files, boilerplate components, reusable functions, documentation, and implementation examples for specific features.
+
+Rather than allowing AI to build the project independently, the author followed an iterative engineering workflow:
+
+* Planned each feature and its expected behavior.
+* Requested code for individual components and modules.
+* Reviewed, understood, modified, and integrated the generated code.
+* Tested functionality, fixed issues, and refined the implementation.
+* Customized the project structure, styling, animations, and logic to match the intended design and user experience.
+
+AI served as a productivity and coding assistant similar to modern developer tools, helping accelerate implementation while the overall engineering decisions, feature planning, integration, testing, debugging, and final project direction remained under the author's control.
+
+This project therefore represents a combination of human-driven software engineering and AI-assisted development, where AI was used to speed up coding and documentation while the design, decision-making, customization, and final implementation were directed by the author.
+
